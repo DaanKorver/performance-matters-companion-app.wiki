@@ -1,0 +1,1 @@
+Voor het ontwerp ben ik verder gegaan met de [oude opdracht](https://github.com/DaanKorver/keep-users-in-control-mijnhvastudent-companion).
