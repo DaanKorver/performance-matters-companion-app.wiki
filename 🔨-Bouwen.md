@@ -63,4 +63,42 @@ jsFiles.forEach(file => {
 ```
 
 ## 📱 PWA
->_Hier komt PWA dingen_
+Om de MijnHvA te kunnen installeren als app moest ik de companion omzetten naar een PWA. Hiervoor heb de manifest.json en de service worker gebruikt.
+
+Een belangrijk deel van het maken van de PWA was de offline support. Hiervoor heb ik gebruik gemaakt van static en dynamic caching.
+
+**Static Caching**
+```js
+self.addEventListener('install', event => {
+  // console.log('Service Worker has been installed')
+  event.waitUntil(
+    caches.open(STATIC_CACHE_NAME).then(cache => {
+      console.log('caching shell assets')
+      cache.addAll(STATIC_ASSETS)
+    })
+  )
+})
+```
+
+**Dyanmic Caching**
+```js
+self.addEventListener('fetch', event => {
+  // console.log('fetch event', event)
+  event.respondWith(
+    caches
+    .match(event.request)
+    .then(cacheRes => {
+      return (
+        cacheRes ||
+        fetch(event.request).then(fetchRes => {
+          return caches.open(DYNAMIC_CACHE_NAME).then(cache => {
+            cache.put(event.request.url, fetchRes.clone())
+            return fetchRes
+          })
+        })
+      )
+    })
+    .catch(() => caches.match('/offline'))
+  )
+})
+```
